@@ -1,7 +1,6 @@
 import {
   Component,
   OnInit,
-  AfterViewInit,
   OnDestroy,
   ViewChild,
   ElementRef,
@@ -10,7 +9,7 @@ import {
 } from '@angular/core';
 import { MovieService, Movie } from '../services/movie.service';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { ScrambleDirective } from '../scramble';
 import { VideoPlayer } from '../video-player/video-player';
 
@@ -35,8 +34,6 @@ export class FilmDetails implements OnInit, OnDestroy {
   constructor(
     private movieService: MovieService,
     private route: ActivatedRoute,
-    private router: Router,
-    private cd: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -124,8 +121,6 @@ export class FilmDetails implements OnInit, OnDestroy {
     if (this.ssr) return;
     const slider = this.castSliderRef?.nativeElement;
     if (!slider) return;
-    const maxScroll = Math.max(0, slider.scrollWidth - slider.clientWidth);
-    const left = slider.scrollLeft;
   }
 
   private onSliderScroll() {
