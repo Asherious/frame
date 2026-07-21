@@ -22,7 +22,7 @@ function createWindow() {
       contextIsolation: true,
       sandbox: true,
     },
-    title: 'Project Films',
+    title: 'Frame',
   });
   mainWindow.setMenu(null);
 

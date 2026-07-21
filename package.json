@@ -62,7 +62,7 @@
   },
   "build": {
     "appId": "com.frame.app",
-    "productName": "Project Films",
+    "productName": "Frame",
     "files": [
       "electron/**/*",
       "package.json"
