@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "frame": {
+    "project-films": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -24,7 +24,9 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css"],
+            "styles": [
+              "src/styles.css"
+            ],
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
@@ -62,10 +64,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "frame:build:production"
+              "buildTarget": "project-films:build:production"
             },
             "development": {
-              "buildTarget": "frame:build:development"
+              "buildTarget": "project-films:build:development"
             }
           },
           "defaultConfiguration": "development"

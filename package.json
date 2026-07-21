@@ -1,13 +1,19 @@
 {
-  "name": "frame",
-  "version": "0.0.0",
+  "name": "project-films",
+  "version": "0.1.0",
+  "main": "electron/main.js",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:frame": "node dist/frame/server/server.mjs"
+    "serve:ssr:project-films": "node dist/project-films/server/server.mjs",
+    "dev": "concurrently \"npm start\" \"cd backend && dotnet run\"",
+    "backend:dev": "cd backend && dotnet run",
+    "electron:dev": "concurrently \"npm start\" \"cd backend && dotnet run\" \"wait-on tcp:4200 tcp:3001 --timeout 120000 && scripts\\electron.cmd\"",
+    "build:desktop": "npm run build && node scripts/copy-angular.js && dotnet publish backend -c Release -r win-x64 --self-contained",
+    "electron:pack": "npm run build:desktop && electron-builder --win"
   },
   "private": true,
   "packageManager": "npm@11.18.0",
@@ -20,22 +26,56 @@
     "@angular/platform-server": "^21.2.0",
     "@angular/router": "^21.2.0",
     "@angular/ssr": "^21.2.18",
+    "@microsoft/signalr": "^10.0.0",
     "express": "^5.1.0",
     "rxjs": "~7.8.0",
+    "tailwind-scrollbar": "^4.0.2",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^21.2.18",
     "@angular/cli": "^21.2.18",
     "@angular/compiler-cli": "^21.2.0",
+    "@electron/remote": "^2.1.3",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/express": "^5.0.1",
     "@types/node": "^20.17.19",
+    "concurrently": "^10.0.3",
+    "electron": "^28.3.3",
+    "electron-builder": "^26.15.3",
     "jsdom": "^28.0.0",
     "postcss": "^8.5.3",
-    "prettier": "^3.8.1",
+    "prettier": "^3.9.5",
+    "prettier-plugin-tailwindcss": "^0.8.0",
     "tailwindcss": "^4.1.12",
     "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "wait-on": "^9.0.10"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.5.6": true,
+    "electron-winstaller@5.4.0": true,
+    "esbuild@0.28.1": true,
+    "lmdb@3.5.1": true,
+    "msgpackr-extract@3.0.4": true,
+    "electron@22.3.27": true
+  },
+  "build": {
+    "appId": "com.projectfilms.app",
+    "productName": "Project Films",
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend/bin/Release/net10.0/win-x64/publish",
+        "to": "backend"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "requestedExecutionLevel": "asInvoker"
+    }
   }
 }
