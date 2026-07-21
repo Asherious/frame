@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { MovieService, MovieListItem } from '../movie.service';
+import { MovieService, MovieListItem } from '../services/movie.service';
 
 @Component({
   selector: 'app-films',

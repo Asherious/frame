@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, shareReplay } from 'rxjs';
-import { environment } from '../environment';
+import { environment } from '../../environment';
 
 export interface CastMember {
   name: string;
@@ -49,20 +49,28 @@ function getMoviesFolder(): string {
 })
 export class MovieService {
   private cachedMovies$: Observable<MovieListItem[]> | null = null;
+  private cachedFolder: string | null = null;
 
   constructor(private http: HttpClient) {}
 
   getMovies(): Observable<MovieListItem[]> {
-    if (!this.cachedMovies$) {
-      this.cachedMovies$ = this.http.get<MovieListItem[]>(
-        `${environment.backendUrl}/movies?folder=${encodeURIComponent(getMoviesFolder())}`,
-      ).pipe(shareReplay(1));
+    const folder = getMoviesFolder();
+    if (this.cachedMovies$ && this.cachedFolder === folder) {
+      return this.cachedMovies$;
     }
+    this.cachedFolder = folder;
+    this.cachedMovies$ = this.http
+      .get<MovieListItem[]>(
+        `${environment.backendUrl}/movies?folder=${encodeURIComponent(folder)}`,
+      )
+      .pipe(shareReplay(1));
     return this.cachedMovies$;
   }
 
   getMovieById(id: string): Observable<Movie> {
-    return this.http.get<Movie>(`${environment.backendUrl}/movies/${encodeURIComponent(id)}?folder=${encodeURIComponent(getMoviesFolder())}`);
+    return this.http.get<Movie>(
+      `${environment.backendUrl}/movies/${encodeURIComponent(id)}?folder=${encodeURIComponent(getMoviesFolder())}`,
+    );
   }
 
   getMovieByTitle(title: string) {

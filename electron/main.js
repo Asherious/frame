@@ -51,9 +51,7 @@ function createWindow() {
         mainWindow.loadURL('http://localhost:3001');
       })
       .catch(() => {
-        mainWindow.loadFile(
-          path.join(__dirname, '..', 'dist', 'project-films', 'browser', 'index.html'),
-        );
+        mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'frame', 'browser', 'index.html'));
       });
   }
 }

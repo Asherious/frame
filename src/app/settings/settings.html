@@ -1,21 +1,21 @@
-<div class="m-6 text-[#00FF41]">
+<div class="m-6">
   <h1 class="mb-6 text-3xl font-bold" style="font-family: 'MADE Outer Sans', sans-serif">
     SETTINGS
   </h1>
 
   <div class="max-w-xl">
-    <label class="mb-2 block text-sm font-bold">MOVIES DIRECTORY</label>
+    <label class="mb-2 block text-sm font-bold">FILMS DIRECTORY</label>
     <div class="flex gap-2">
       <input
         type="text"
         [(ngModel)]="moviesFolder"
         placeholder="add directory path..."
-        class="flex-1 rounded border-2 border-[#00FF41] bg-black px-3 py-2 text-[#00FF41] placeholder-[#00FF41]/50 focus:outline-none"
+        class="flex-1 rounded-lg bg-black px-3 py-2 text-white placeholder-white"
       />
       <button
         type="button"
         (click)="save()"
-        class="cursor-pointer rounded border-2 border-[#00FF41] bg-black px-4 py-2 text-[#00FF41] hover:bg-[#00FF41] hover:text-black"
+        class="cursor-pointer rounded-lg bg-black px-4 py-2 text-white hover:bg-[#c0fb50] hover:text-black"
       >
         SAVE
       </button>
@@ -24,10 +24,5 @@
     @if (saved) {
       <p class="mt-2 text-sm text-[#008F11]">Saved successfully.</p>
     }
-
-    <p class="mt-4 text-xs opacity-70">
-      This path is used for scanning and streaming movies. Restart the app after changing it if
-      needed.
-    </p>
   </div>
 </div>

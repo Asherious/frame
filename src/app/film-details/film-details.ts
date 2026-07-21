@@ -8,7 +8,7 @@ import {
   signal,
   ChangeDetectorRef,
 } from '@angular/core';
-import { MovieService, Movie } from '../movie.service';
+import { MovieService, Movie } from '../services/movie.service';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ScrambleDirective } from '../scramble';

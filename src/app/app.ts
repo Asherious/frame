@@ -22,5 +22,5 @@ export class App {
     this.profileOpen = !this.profileOpen;
   }
 
-  protected readonly title = signal('project-films');
+  protected readonly title = signal('frame');
 }

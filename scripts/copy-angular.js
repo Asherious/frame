@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const srcDir = path.join(__dirname, '..', 'dist', 'project-films', 'browser');
+const srcDir = path.join(__dirname, '..', 'dist', 'frame', 'browser');
 const destDir = path.join(__dirname, '..', 'backend', 'App_Angular', 'browser');
 
 function copyRecursiveSync(src, dest) {
