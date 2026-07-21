@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 
-namespace ProjectFilms.Backend.Hubs;
+namespace Frame.Backend.Hubs;
 
 public class PlayerHub : Hub
 {

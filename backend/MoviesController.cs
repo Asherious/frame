@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using ProjectFilms.Backend.Models;
-using ProjectFilms.Backend.Services;
+using Frame.Backend.Models;
+using Frame.Backend.Services;
 
-namespace ProjectFilms.Backend.Controllers;
+namespace Frame.Backend.Controllers;
 
 [ApiController]
 [Route("api/movies")]

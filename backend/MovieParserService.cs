@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace ProjectFilms.Backend.Services;
+namespace Frame.Backend.Services;
 
 public class MovieParserService
 {

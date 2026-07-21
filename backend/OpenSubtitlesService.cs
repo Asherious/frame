@@ -2,17 +2,17 @@ using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
-using ProjectFilms.Backend.Models;
-using ProjectFilms.Backend.Options;
+using Frame.Backend.Models;
+using Frame.Backend.Options;
 
-namespace ProjectFilms.Backend.Services;
+namespace Frame.Backend.Services;
 
 public class OpenSubtitlesService
 {
     private readonly string _apiKey = string.Empty;
     private readonly string _username = string.Empty;
     private readonly string _password = string.Empty;
-    private readonly string _userAgent = "ProjectFilms/1.0";
+    private readonly string _userAgent = "Frame/1.0";
     private readonly IHttpClientFactory _httpClientFactory;
     private string? _token;
     private bool _loginAttempted;

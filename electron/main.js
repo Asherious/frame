@@ -31,7 +31,7 @@ function createWindow() {
     mainWindow.webContents.openDevTools();
   } else {
     const backendPath = getBackendPath();
-    const backendExe = path.join(backendPath, 'ProjectFilms.Backend.exe');
+    const backendExe = path.join(backendPath, 'Frame.Backend.exe');
 
     backendProcess = spawn(backendExe, [], {
       cwd: backendPath,

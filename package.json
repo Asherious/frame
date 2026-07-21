@@ -61,7 +61,7 @@
     "electron@22.3.27": true
   },
   "build": {
-    "appId": "com.projectfilms.app",
+    "appId": "com.frame.app",
     "productName": "Project Films",
     "files": [
       "electron/**/*",

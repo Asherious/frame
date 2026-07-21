@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Threading;
-using ProjectFilms.Backend.Models;
-using ProjectFilms.Backend.Services;
-using ProjectFilms.Backend.Utils;
+using Frame.Backend.Models;
+using Frame.Backend.Services;
+using Frame.Backend.Utils;
 
-namespace ProjectFilms.Backend.Services;
+namespace Frame.Backend.Services;
 
 public class MoviesService
 {

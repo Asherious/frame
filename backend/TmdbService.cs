@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
-using ProjectFilms.Backend.Models;
-using ProjectFilms.Backend.Options;
+using Frame.Backend.Models;
+using Frame.Backend.Options;
 
-namespace ProjectFilms.Backend.Services;
+namespace Frame.Backend.Services;
 
 public class TmdbService
 {

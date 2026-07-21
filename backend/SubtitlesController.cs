@@ -1,8 +1,8 @@
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
-using ProjectFilms.Backend.Services;
+using Frame.Backend.Services;
 
-namespace ProjectFilms.Backend.Controllers;
+namespace Frame.Backend.Controllers;
 
 [ApiController]
 [Route("api/subtitles")]

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.FileProviders;
-using ProjectFilms.Backend.Options;
-using ProjectFilms.Backend.Services;
+using Frame.Backend.Options;
+using Frame.Backend.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,7 +51,7 @@ app.UseCors();
 app.UseRouting();
 
 app.MapControllers();
-app.MapHub<ProjectFilms.Backend.Hubs.PlayerHub>("/hubs/player");
+app.MapHub<Frame.Backend.Hubs.PlayerHub>("/hubs/player");
 
 var angularDist = Path.Combine(AppContext.BaseDirectory, "App_Angular", "browser");
 if (Directory.Exists(angularDist))

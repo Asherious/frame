@@ -1,9 +1,9 @@
 using System.Data;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
-using ProjectFilms.Backend.Models;
+using Frame.Backend.Models;
 
-namespace ProjectFilms.Backend.Services;
+namespace Frame.Backend.Services;
 
 public class MovieCacheService
 {

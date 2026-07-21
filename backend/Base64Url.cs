@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace ProjectFilms.Backend.Utils;
+namespace Frame.Backend.Utils;
 
 public static class Base64Url
 {

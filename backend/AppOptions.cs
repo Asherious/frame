@@ -1,4 +1,4 @@
-namespace ProjectFilms.Backend.Options;
+namespace Frame.Backend.Options;
 
 public class AppOptions
 {

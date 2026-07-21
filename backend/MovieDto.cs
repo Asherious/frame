@@ -1,4 +1,4 @@
-namespace ProjectFilms.Backend.Models;
+namespace Frame.Backend.Models;
 
 public class MovieDto
 {
