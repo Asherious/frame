@@ -1,0 +1,129 @@
+<div class="m-6">
+  <div *ngIf="movie() as movie" class="flex flex-col gap-6">
+    <div class="flex flex-row">
+      <div>
+        <img
+          [src]="getPosterUrl(movie.posterUrl)"
+          [alt]="movie.title"
+          class="h-auto w-75 rounded-lg"
+          loading="lazy"
+          (error)="$event.target.src = 'assets/no-poster.svg'"
+        />
+      </div>
+      <div class="ml-12 flex flex-col">
+        <h1 class="text-6xl" style="font-family: 'Ivy Presto', serif">
+          {{ movie.title }}
+        </h1>
+
+        <p class="mt-4 text-2xl font-bold text-black/60">
+          {{ movie.year }}
+        </p>
+
+        <p class="text-2xl font-bold text-black/60">
+          Directed by
+          <span class="text-black">{{ movie.director }}</span>
+        </p>
+
+        <p class="text-2xl font-bold text-black/60" *ngIf="movie.genres?.length">
+          {{ movie.genres?.join(', ') }}
+        </p>
+
+        <p class="text-2xl font-bold text-black/60" *ngIf="movie.runtime">
+          {{ formatRuntime(movie.runtime) }}
+        </p>
+
+        <div appScramble class="h-max w-max">
+          <button
+            (click)="playMovie()"
+            class="scramble-target mt-4 w-54 cursor-pointer rounded-lg bg-black px-20 py-2 text-white hover:bg-[#c0fb50] hover:text-black"
+            style="font-family: 'MADE Outer Sans', sans-serif"
+            [disabled]="!movie.filePath"
+          >
+            PLAY
+          </button>
+        </div>
+
+        <p class="mt-4 max-w-2xl text-lg">{{ movie.overview }}</p>
+      </div>
+    </div>
+    <!-- Cast -->
+    <div class="flex flex-col gap-6">
+      <div class="flex">
+        <h1 class="text-blacks text-3xl font-bold" style="font-family: 'Ivy Presto', serif">
+          Cast
+        </h1>
+        <div class="ml-auto flex gap-2">
+          <button
+            (click)="slideCast('previous')"
+            class="cursor-pointer rounded-full bg-black px-3 text-white hover:bg-[#c0fb50] hover:text-black"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-6"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15.75 19.5 8.25 12l7.5-7.5"
+              />
+            </svg>
+          </button>
+          <button
+            (click)="slideCast('next')"
+            class="cursor-pointer rounded-full bg-black px-3 text-white hover:bg-[#c0fb50] hover:text-black"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-6"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div
+        #castSlider
+        class="cast-slider relative overflow-x-auto scroll-smooth rounded-lg border border-white/20 bg-white/20 backdrop-blur-md"
+      >
+        <div class="flex gap-4 px-4 pt-4" style="width: max-content">
+          @for (actor of movie.cast; track actor.name + '|' + actor.character) {
+            <div class="flex w-33.75 flex-col items-center">
+              <img
+                [src]="getPosterUrl(actor.profileUrl)"
+                [alt]="actor.name"
+                class="h-50 w-full rounded-lg object-cover"
+                loading="lazy"
+                (error)="$event.target.src = 'assets/no-poster.svg'"
+              />
+              <p class="mt-2 w-full text-center text-xs font-bold text-black">
+                {{ actor.name }}
+              </p>
+              <p class="w-full truncate text-center text-xs text-black/60">
+                {{ actor.character }}
+              </p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!movie()" class="p-8 text-3xl text-[#00FF41]">Loading...</div>
+
+  @if (showPlayer() && movie(); as movie) {
+    <app-video-player
+      [id]="movie.id"
+      [src]="getStreamUrl(movie.id)"
+      [title]="movie.title"
+      (close)="showPlayer.set(false)"
+    ></app-video-player>
+  }
+</div>

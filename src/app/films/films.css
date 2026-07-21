@@ -1,0 +1,35 @@
+.dropdown-panel {
+  overflow: hidden;
+  transition: height 200ms ease-in-out;
+}
+
+.marquee-track {
+  will-change: transform;
+}
+
+.marquee-duplicate {
+  display: none;
+}
+
+.film-card.marquee-active:hover .marquee-duplicate {
+  display: block;
+}
+
+.film-card.marquee-active:hover .marquee-track {
+  animation: marquee-scroll var(--marquee-duration, 8s) linear infinite;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-card:hover .marquee-track {
+    animation: none;
+  }
+}

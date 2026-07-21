@@ -1,0 +1,55 @@
+.video-container {
+  background:
+    radial-gradient(circle at center, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.4) 100%), black;
+}
+
+::cue {
+  background-color: rgba(0, 0, 0, 0.7);
+  color: #00ff41;
+  font-family:
+    PP Fraktion Mono,
+    monospace;
+  font-size: 18px;
+}
+
+.seek-range,
+.volume-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: rgba(0, 255, 65, 0.3);
+  cursor: pointer;
+  outline: none;
+}
+
+.seek-range {
+  height: 12px;
+}
+
+.seek-range::-webkit-slider-thumb,
+.volume-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 24px;
+  background: #00ff41;
+  border: none;
+  cursor: pointer;
+}
+
+.seek-range::-moz-range-thumb,
+.volume-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #00ff41;
+  border: none;
+  cursor: pointer;
+}
+
+.seek-range::-moz-range-progress,
+.volume-range::-moz-range-progress {
+  background: #00ff41;
+  height: 4px;
+  border-radius: 9999px;
+}

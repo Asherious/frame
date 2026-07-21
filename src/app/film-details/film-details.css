@@ -1,0 +1,7 @@
+.cast-slider {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.cast-slider::-webkit-scrollbar {
+  display: none;
+}

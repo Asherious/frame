@@ -1,0 +1,203 @@
+<div class="m-6" (click)="closeTitleDropdown(); closeYearDropdown()">
+  <div class="flex gap-2.25">
+    <h1 class="mb-6 text-3xl font-bold" style="font-family: 'MADE Outer Sans', sans-serif">
+      FILMS
+    </h1>
+    <!-- Filters -->
+    <div class="relative flex justify-center text-[20px] text-white">
+      <div
+        class="flex h-9 w-25 items-center justify-center rounded-l-full bg-[#c0fb50] py-2 text-black"
+      >
+        SORT BY
+      </div>
+      <div class="relative">
+        <button
+          type="button"
+          class="flex h-9 w-25 cursor-pointer items-center justify-center gap-1.25 bg-black py-2 hover:bg-[#c0fb50] hover:text-black"
+          (click)="$event.stopPropagation(); toggleTitleDropdown()"
+        >
+          TITLE
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            class="size-6 transition-transform duration-500 ease-in-out"
+            [class.-rotate-180]="titleDropdownOpen"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+
+        <div
+          class="dropdown-panel absolute z-20 w-25.25 rounded-b-lg bg-black transition-all duration-200 ease-in-out"
+          [ngClass]="{
+            'h-0': !titleDropdownOpen,
+            'h-23': titleDropdownOpen,
+          }"
+        >
+          <button
+            class="flex w-full cursor-pointer items-center p-2 text-left hover:bg-[#c0fb50] hover:text-black"
+            (click)="sortTitleAscending()"
+          >
+            A
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
+              />
+            </svg>
+            Z
+          </button>
+          <button
+            class="flex w-full cursor-pointer items-center rounded-b-lg p-2 text-left hover:bg-[#c0fb50] hover:text-black"
+            (click)="sortTitleDescending()"
+          >
+            Z
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
+              />
+            </svg>
+            A
+          </button>
+        </div>
+      </div>
+
+      <div class="relative">
+        <button
+          type="button"
+          class="flex h-9 w-25 cursor-pointer items-center justify-center gap-1.25 bg-black py-2 hover:bg-[#c0fb50] hover:text-black"
+          (click)="$event.stopPropagation(); toggleYearDropdown()"
+        >
+          YEAR
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            class="size-6 transition-transform duration-500 ease-in-out"
+            [class.-rotate-180]="yearDropdownOpen"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+
+        <div
+          class="dropdown-panel absolute -left-0.5 z-20 w-25.5 rounded-b-lg bg-black transition-all duration-200 ease-in-out"
+          [ngClass]="{
+            'h-0': !yearDropdownOpen,
+            'h-23': yearDropdownOpen,
+          }"
+        >
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center p-2 text-left hover:bg-[#c0fb50] hover:text-black"
+            (click)="sortYearAscending()"
+          >
+            OLDEST
+          </button>
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center p-2 text-left hover:bg-[#c0fb50] hover:text-black"
+            (click)="sortYearDescending()"
+          >
+            NEWEST
+          </button>
+        </div>
+      </div>
+      <div
+        class="flex h-9 w-25 items-center justify-center gap-1.25 rounded-r-full bg-[#c0fb50] py-2 text-black"
+      >
+        {{ movies().length }}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          class="size-6"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M1.5 5.625c0-1.036.84-1.875 1.875-1.875h17.25c1.035 0 1.875.84 1.875 1.875v12.75c0 1.035-.84 1.875-1.875 1.875H3.375A1.875 1.875 0 0 1 1.5 18.375V5.625Zm1.5 0v1.5c0 .207.168.375.375.375h1.5a.375.375 0 0 0 .375-.375v-1.5a.375.375 0 0 0-.375-.375h-1.5A.375.375 0 0 0 3 5.625Zm16.125-.375a.375.375 0 0 0-.375.375v1.5c0 .207.168.375.375.375h1.5A.375.375 0 0 0 21 7.125v-1.5a.375.375 0 0 0-.375-.375h-1.5ZM21 9.375A.375.375 0 0 0 20.625 9h-1.5a.375.375 0 0 0-.375.375v1.5c0 .207.168.375.375.375h1.5a.375.375 0 0 0 .375-.375v-1.5Zm0 3.75a.375.375 0 0 0-.375-.375h-1.5a.375.375 0 0 0-.375.375v1.5c0 .207.168.375.375.375h1.5a.375.375 0 0 0 .375-.375v-1.5Zm0 3.75a.375.375 0 0 0-.375-.375h-1.5a.375.375 0 0 0-.375.375v1.5c0 .207.168.375.375.375h1.5a.375.375 0 0 0 .375-.375v-1.5ZM4.875 18.75a.375.375 0 0 0 .375-.375v-1.5a.375.375 0 0 0-.375-.375h-1.5a.375.375 0 0 0-.375.375v1.5c0 .207.168.375.375.375h1.5ZM3.375 15h1.5a.375.375 0 0 0 .375-.375v-1.5a.375.375 0 0 0-.375-.375h-1.5a.375.375 0 0 0 .375.375v1.5c0 .207.168.375.375.375Zm0-3.75h1.5a.375.375 0 0 0 .375-.375v-1.5A.375.375 0 0 0 4.875 9h-1.5A.375.375 0 0 0 3 9.375v1.5c0 .207.168.375.375.375Zm4.125 0a.75.75 0 0 0 0 1.5h9a.75.75 0 0 0 0-1.5h-9Z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="flex flex-col items-center justify-center py-20">
+      <div class="h-12 w-12 animate-spin rounded-full border-4 border-[#c0fb50] border-t-transparent"></div>
+      <p class="mt-4 text-lg text-white">Loading films...</p>
+    </div>
+  } @else if (error()) {
+    <div class="flex flex-col items-center justify-center py-20">
+      <p class="text-lg text-red-400">{{ error() }}</p>
+      <button
+        class="mt-4 cursor-pointer rounded-full bg-[#c0fb50] px-6 py-2 text-black hover:bg-[#a0d840]"
+        (click)="error.set(null); loading.set(true); ngOnInit()"
+      >
+        Retry
+      </button>
+    </div>
+  } @else if (sortedMovies().length === 0) {
+    <div class="flex flex-col items-center justify-center py-20">
+      <p class="text-lg text-white">No films found. Select a folder to scan.</p>
+    </div>
+  } @else {
+    <div class="grid grid-cols-2 gap-6 md:grid-cols-4 lg:grid-cols-10">
+      <a
+        appScramble
+        *ngFor="let movie of sortedMovies(); trackBy: trackById"
+        [routerLink]="['/film', movie.id]"
+        class="film-card cursor-pointer overflow-hidden rounded-lg border border-white/20 bg-white/20 backdrop-blur-md transition-transform duration-300 hover:scale-105"
+        (mouseenter)="measureMarquee($event)"
+      >
+        <img
+          [src]="getPosterUrl(movie.posterUrl)"
+          [alt]="movie.title"
+          class="h-auto w-full"
+          loading="lazy"
+          (error)="$event.target.src = 'assets/no-poster.svg'"
+        />
+
+        <div class="p-2 font-bold">
+          <div class="marquee-viewport overflow-hidden whitespace-nowrap">
+            <div class="marquee-track inline-flex">
+              <h2 class="scramble-target shrink-0 pr-6 text-base">
+                {{ movie.title }}
+              </h2>
+              <h2 class="marquee-duplicate shrink-0 pr-6 text-base" aria-hidden="true">
+                {{ movie.title }}
+              </h2>
+            </div>
+          </div>
+
+          <p class="scramble-target text-sm text-black/60">
+            {{ movie.year }}
+          </p>
+        </div>
+      </a>
+    </div>
+  }
+</div>
