@@ -1,3 +1,6 @@
+@import 'tailwindcss';
+@plugin 'tailwind-scrollbar';
+
 .glass-card {
   width: 240px;
   height: 360px;
