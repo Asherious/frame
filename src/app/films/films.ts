@@ -1,7 +1,9 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { MovieService, MovieListItem } from '../services/movie.service';
+import { LibraryService } from '../services/library.service';
 
 @Component({
   selector: 'app-films',
@@ -9,20 +11,52 @@ import { MovieService, MovieListItem } from '../services/movie.service';
   templateUrl: './films.html',
   styleUrl: './films.css',
 })
-export class Films implements OnInit {
+export class Films implements OnInit, OnDestroy {
   movies = signal<MovieListItem[]>([]);
   sortedMovies = signal<MovieListItem[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
+  libraryName = signal('FILMS');
+  activeLibraryId = signal<string | null>(null);
   titleDropdownOpen = false;
   yearDropdownOpen = false;
   sortField: 'title' | 'year' = 'title';
   sortAscending = true;
 
-  constructor(private movieService: MovieService) {}
+  private routeSub?: Subscription;
+  private activeFolder?: string;
+
+  constructor(
+    private movieService: MovieService,
+    private libraryService: LibraryService,
+    private route: ActivatedRoute,
+  ) {}
 
   ngOnInit(): void {
-    this.movieService.getMovies().subscribe({
+    this.routeSub = this.route.paramMap.subscribe((params) => {
+      const libraryId = params.get('libraryId');
+      if (libraryId) {
+        const lib = this.libraryService.getById(libraryId);
+        this.activeLibraryId.set(libraryId);
+        this.libraryName.set(lib?.name ?? libraryId.toUpperCase());
+        this.activeFolder = lib?.folder;
+      } else {
+        this.activeLibraryId.set(null);
+        this.libraryName.set('FILMS');
+        this.activeFolder = undefined;
+      }
+      this.loadMovies();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.routeSub?.unsubscribe();
+  }
+
+  loadMovies(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.movieService.getMovies(this.activeFolder).subscribe({
       next: (response) => {
         this.movies.set(response);
         this.applySort();
@@ -109,7 +143,12 @@ export class Films implements OnInit {
     return movie.id;
   }
 
-  onImageError(): void {
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+
+    if (!img.src.endsWith('/assets/no-poster.svg')) {
+      img.src = 'assets/no-poster.svg';
+    }
     // handled in template via (error) binding fallback
   }
 

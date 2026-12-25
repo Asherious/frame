@@ -48,44 +48,57 @@ function getMoviesFolder(): string {
   providedIn: 'root',
 })
 export class MovieService {
-  private cachedMovies$: Observable<MovieListItem[]> | null = null;
-  private cachedFolder: string | null = null;
+  private cachedMovies = new Map<string, Observable<MovieListItem[]>>();
 
   constructor(private http: HttpClient) {}
 
-  getMovies(): Observable<MovieListItem[]> {
-    const folder = getMoviesFolder();
-    if (this.cachedMovies$ && this.cachedFolder === folder) {
-      return this.cachedMovies$;
+  private resolveFolder(folder?: string): string {
+    return folder !== undefined && folder.trim().length > 0 ? folder.trim() : getMoviesFolder();
+  }
+
+  getMovies(folder?: string): Observable<MovieListItem[]> {
+    const resolved = this.resolveFolder(folder);
+    const existing = this.cachedMovies.get(resolved);
+    if (existing) {
+      return existing;
     }
-    this.cachedFolder = folder;
-    this.cachedMovies$ = this.http
+    const request$ = this.http
       .get<MovieListItem[]>(
-        `${environment.backendUrl}/movies?folder=${encodeURIComponent(folder)}`,
+        `${environment.backendUrl}/movies?folder=${encodeURIComponent(resolved)}`,
       )
       .pipe(shareReplay(1));
-    return this.cachedMovies$;
+    this.cachedMovies.set(resolved, request$);
+    return request$;
   }
 
-  getMovieById(id: string): Observable<Movie> {
+  getMovieById(id: string, folder?: string): Observable<Movie> {
+    const resolved = this.resolveFolder(folder);
     return this.http.get<Movie>(
-      `${environment.backendUrl}/movies/${encodeURIComponent(id)}?folder=${encodeURIComponent(getMoviesFolder())}`,
+      `${environment.backendUrl}/movies/${encodeURIComponent(id)}?folder=${encodeURIComponent(resolved)}`,
     );
   }
 
-  getMovieByTitle(title: string) {
+  getMovieByTitle(title: string, folder?: string) {
+    const resolved = this.resolveFolder(folder);
     return this.http.get<Movie>(
-      `${environment.backendUrl}/movies/title/${encodeURIComponent(title)}?folder=${encodeURIComponent(getMoviesFolder())}`,
+      `${environment.backendUrl}/movies/title/${encodeURIComponent(title)}?folder=${encodeURIComponent(resolved)}`,
     );
   }
 
-  getMovieByDirector(director: string) {
+  getMovieByDirector(director: string, folder?: string) {
+    const resolved = this.resolveFolder(folder);
     return this.http.get<Movie[]>(
-      `${environment.backendUrl}/movies/director/${encodeURIComponent(director)}?folder=${encodeURIComponent(getMoviesFolder())}`,
+      `${environment.backendUrl}/movies/director/${encodeURIComponent(director)}?folder=${encodeURIComponent(resolved)}`,
     );
   }
 
-  getStreamUrl(id: string): string {
-    return `${environment.backendUrl}/movies/${encodeURIComponent(id)}/stream?folder=${encodeURIComponent(getMoviesFolder())}`;
+  getStreamUrl(id: string, folder?: string): string {
+    const resolved = this.resolveFolder(folder);
+    return `${environment.backendUrl}/movies/${encodeURIComponent(id)}/stream?folder=${encodeURIComponent(resolved)}`;
+  }
+
+  invalidateCache(folder?: string): void {
+    const resolved = this.resolveFolder(folder);
+    this.cachedMovies.delete(resolved);
   }
 }

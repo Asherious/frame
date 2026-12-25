@@ -1,19 +1,20 @@
-<div class="m-6" (click)="closeTitleDropdown(); closeYearDropdown()">
-  <div class="flex gap-2.25">
-    <h1 class="mb-6 text-3xl font-bold" style="font-family: 'MADE Outer Sans', sans-serif">
-      FILMS
+<div class="" (click)="closeTitleDropdown(); closeYearDropdown()">
+  <div class="flex gap-6 border-b border-[#3C3C3C] p-4">
+    <h1
+      class="text-3xl font-bold text-[#E7E3E2]"
+      style="font-family: 'MADE Outer Sans', sans-serif"
+    >
+      {{ libraryName() }}
     </h1>
     <!-- Filters -->
-    <div class="relative flex justify-center text-[20px] text-white">
-      <div
-        class="flex h-9 w-25 items-center justify-center rounded-l-full bg-[#c0fb50] py-2 text-black"
-      >
+    <div class="relative flex justify-center text-[20px] text-[#141414]">
+      <div class="flex h-9 w-25 items-center justify-center rounded-l-full bg-[#c0fb50] py-2">
         SORT BY
       </div>
       <div class="relative">
         <button
           type="button"
-          class="flex h-9 w-25 cursor-pointer items-center justify-center gap-1.25 bg-black py-2 hover:bg-[#c0fb50] hover:text-black"
+          class="flex h-9 w-25 cursor-pointer items-center justify-center gap-1.25 bg-[#E7E3E2] py-2 hover:bg-[#c0fb50]"
           (click)="$event.stopPropagation(); toggleTitleDropdown()"
         >
           TITLE
@@ -31,14 +32,14 @@
         </button>
 
         <div
-          class="dropdown-panel absolute z-20 w-25.25 rounded-b-lg bg-black transition-all duration-200 ease-in-out"
+          class="dropdown-panel absolute z-20 w-25.25 rounded-b-lg bg-[#E7E3E2] transition-all duration-200 ease-in-out"
           [ngClass]="{
             'h-0': !titleDropdownOpen,
             'h-23': titleDropdownOpen,
           }"
         >
           <button
-            class="flex w-full cursor-pointer items-center p-2 text-left hover:bg-[#c0fb50] hover:text-black"
+            class="flex w-full cursor-pointer items-center p-2 text-left hover:bg-[#c0fb50]"
             (click)="sortTitleAscending()"
           >
             A
@@ -59,7 +60,7 @@
             Z
           </button>
           <button
-            class="flex w-full cursor-pointer items-center rounded-b-lg p-2 text-left hover:bg-[#c0fb50] hover:text-black"
+            class="flex w-full cursor-pointer items-center rounded-b-lg p-2 text-left hover:bg-[#c0fb50]"
             (click)="sortTitleDescending()"
           >
             Z
@@ -85,7 +86,7 @@
       <div class="relative">
         <button
           type="button"
-          class="flex h-9 w-25 cursor-pointer items-center justify-center gap-1.25 bg-black py-2 hover:bg-[#c0fb50] hover:text-black"
+          class="flex h-9 w-25 cursor-pointer items-center justify-center gap-1.25 bg-[#E7E3E2] py-2 hover:bg-[#c0fb50]"
           (click)="$event.stopPropagation(); toggleYearDropdown()"
         >
           YEAR
@@ -103,7 +104,7 @@
         </button>
 
         <div
-          class="dropdown-panel absolute -left-0.5 z-20 w-25.5 rounded-b-lg bg-black transition-all duration-200 ease-in-out"
+          class="dropdown-panel absolute -left-0.5 z-20 w-25.5 rounded-b-lg bg-[#E7E3E2] transition-all duration-200 ease-in-out"
           [ngClass]="{
             'h-0': !yearDropdownOpen,
             'h-23': yearDropdownOpen,
@@ -111,14 +112,14 @@
         >
           <button
             type="button"
-            class="flex w-full cursor-pointer items-center p-2 text-left hover:bg-[#c0fb50] hover:text-black"
+            class="flex w-full cursor-pointer items-center p-2 text-left hover:bg-[#c0fb50]"
             (click)="sortYearAscending()"
           >
             OLDEST
           </button>
           <button
             type="button"
-            class="flex w-full cursor-pointer items-center p-2 text-left hover:bg-[#c0fb50] hover:text-black"
+            class="flex w-full cursor-pointer items-center p-2 text-left hover:bg-[#c0fb50]"
             (click)="sortYearDescending()"
           >
             NEWEST
@@ -126,7 +127,7 @@
         </div>
       </div>
       <div
-        class="flex h-9 w-25 items-center justify-center gap-1.25 rounded-r-full bg-[#c0fb50] py-2 text-black"
+        class="flex h-9 w-25 items-center justify-center gap-1.25 rounded-r-full bg-[#c0fb50] py-2 text-[#141414]"
       >
         {{ movies().length }}
         <svg
@@ -150,54 +151,62 @@
       <div
         class="h-12 w-12 animate-spin rounded-full border-4 border-[#c0fb50] border-t-transparent"
       ></div>
-      <p class="mt-4 text-lg text-white">Loading films...</p>
+      <p class="mt-4 text-lg text-[#E7E3E2]">Loading films...</p>
     </div>
   } @else if (error()) {
     <div class="flex flex-col items-center justify-center py-20">
       <p class="text-lg text-red-400">{{ error() }}</p>
       <button
         class="mt-4 cursor-pointer rounded-full bg-[#c0fb50] px-6 py-2 text-black hover:bg-[#a0d840]"
-        (click)="error.set(null); loading.set(true); ngOnInit()"
+        (click)="loadMovies()"
       >
         Retry
       </button>
     </div>
   } @else if (sortedMovies().length === 0) {
     <div class="flex flex-col items-center justify-center py-20">
-      <p class="text-lg text-white">No films found. Select a folder to scan.</p>
+      <p class="text-lg text-[#E7E3E2]">No films found. Select a folder to scan.</p>
     </div>
   } @else {
-    <div class="grid grid-cols-2 gap-6 md:grid-cols-4 lg:grid-cols-10">
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-10">
       <a
-        appScramble
         *ngFor="let movie of sortedMovies(); trackBy: trackById"
-        [routerLink]="['/film', movie.id]"
-        class="film-card cursor-pointer overflow-hidden rounded-lg border border-neutral-600/20 bg-neutral-600/20 backdrop-blur-[1px] transition-transform duration-300 hover:scale-105"
+        [routerLink]="
+          activeLibraryId() ? ['/library', activeLibraryId(), movie.id] : ['/film', movie.id]
+        "
+        class="film-card cursor-pointer overflow-hidden border-r border-b border-[#3C3C3C] bg-[#141414]"
         (mouseenter)="measureMarquee($event)"
       >
-        <img
-          [src]="getPosterUrl(movie.posterUrl)"
-          [alt]="movie.title"
-          class="h-auto w-full"
-          loading="lazy"
-          (error)="$event.target.src = 'assets/no-poster.svg'"
-        />
+        <div class="p-3">
+          <div class="rounded-lg transition-transform duration-300 hover:scale-105">
+            <img
+              [src]="getPosterUrl(movie.posterUrl)"
+              [alt]="movie.title"
+              class="h-auto w-full rounded-lg"
+              loading="lazy"
+              (error)="onImageError($event)"
+            />
 
-        <div class="p-2 font-bold">
-          <div class="marquee-viewport overflow-hidden whitespace-nowrap">
-            <div class="marquee-track inline-flex">
-              <h2 class="scramble-target shrink-0 pr-6 text-base">
-                {{ movie.title }}
-              </h2>
-              <h2 class="marquee-duplicate shrink-0 pr-6 text-base" aria-hidden="true">
-                {{ movie.title }}
-              </h2>
+            <div class="py-2 font-bold">
+              <div class="marquee-viewport overflow-hidden whitespace-nowrap">
+                <div class="marquee-track inline-flex">
+                  <h2 class="scramble-target shrink-0 pr-6 text-base text-[#E7E3E2]">
+                    {{ movie.title }}
+                  </h2>
+                  <h2
+                    class="marquee-duplicate shrink-0 pr-6 text-base text-[#E7E3E2]"
+                    aria-hidden="true"
+                  >
+                    {{ movie.title }}
+                  </h2>
+                </div>
+              </div>
+
+              <p class="scramble-target text-sm text-[#E7E3E2]/50">
+                {{ movie.year }}
+              </p>
             </div>
           </div>
-
-          <p class="scramble-target text-sm text-black/60">
-            {{ movie.year }}
-          </p>
         </div>
       </a>
     </div>

@@ -35,7 +35,7 @@
         <div appScramble class="h-max w-max">
           <button
             (click)="playMovie()"
-            class="scramble-target mt-4 w-54 cursor-pointer rounded-lg bg-black px-20 py-2 text-white hover:bg-[#c0fb50] hover:text-black"
+            class="scramble-target mt-4 w-54 cursor-pointer rounded-lg bg-black px-20 py-2 text-[#E7E3E2] hover:bg-[#c0fb50] hover:text-black"
             style="font-family: 'MADE Outer Sans', sans-serif"
             [disabled]="!movie.filePath"
           >
@@ -55,7 +55,7 @@
         <div class="ml-auto flex gap-2">
           <button
             (click)="slideCast('previous')"
-            class="cursor-pointer rounded-full bg-black px-3 text-white hover:bg-[#c0fb50] hover:text-black"
+            class="cursor-pointer rounded-full bg-black px-3 text-[#E7E3E2] hover:bg-[#c0fb50] hover:text-black"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -74,7 +74,7 @@
           </button>
           <button
             (click)="slideCast('next')"
-            class="cursor-pointer rounded-full bg-black px-3 text-white hover:bg-[#c0fb50] hover:text-black"
+            class="cursor-pointer rounded-full bg-black px-3 text-[#E7E3E2] hover:bg-[#c0fb50] hover:text-black"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -123,6 +123,9 @@
       [id]="movie.id"
       [src]="getStreamUrl(movie.id)"
       [title]="movie.title"
+      [year]="movie.year"
+      [tmdbId]="movie.tmdbId"
+      [folder]="activeFolder()"
       (close)="showPlayer.set(false)"
     ></app-video-player>
   }

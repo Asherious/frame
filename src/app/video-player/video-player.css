@@ -1,15 +1,30 @@
 .video-container {
   background:
-    radial-gradient(circle at center, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.4) 100%), black;
+    radial-gradient(circle at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%), #000;
+}
+
+.player-root:fullscreen,
+.player-root:-webkit-full-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+}
+
+.player-root::backdrop {
+  background: #000;
 }
 
 ::cue {
-  background-color: rgba(0, 0, 0, 0.7);
-  color: #00ff41;
+  background-color: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
   font-family:
-    PP Fraktion Mono,
+    'PP Fraktion Mono',
     monospace;
-  font-size: 18px;
+  font-size: 19px;
 }
 
 .seek-range,
@@ -17,13 +32,15 @@
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
-  background: rgba(0, 255, 65, 0.3);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.25);
   cursor: pointer;
   outline: none;
+  transition: height 0.15s ease;
 }
 
-.seek-range {
-  height: 12px;
+.seek-range:hover {
+  height: 6px;
 }
 
 .seek-range::-webkit-slider-thumb,
@@ -31,10 +48,17 @@
   -webkit-appearance: none;
   appearance: none;
   width: 14px;
-  height: 24px;
-  background: #00ff41;
-  border: none;
+  height: 14px;
+  border-radius: 9999px;
+  background: #c0fb50;
+  border: 2px solid #000;
   cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.seek-range::-webkit-slider-thumb:hover,
+.volume-range::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
 }
 
 .seek-range::-moz-range-thumb,
@@ -42,14 +66,14 @@
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: #00ff41;
-  border: none;
+  background: #c0fb50;
+  border: 2px solid #000;
   cursor: pointer;
 }
 
 .seek-range::-moz-range-progress,
 .volume-range::-moz-range-progress {
-  background: #00ff41;
+  background: #c0fb50;
   height: 4px;
   border-radius: 9999px;
 }

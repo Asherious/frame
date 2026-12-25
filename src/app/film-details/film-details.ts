@@ -5,11 +5,12 @@ import {
   ViewChild,
   ElementRef,
   signal,
-  ChangeDetectorRef,
 } from '@angular/core';
-import { MovieService, Movie } from '../services/movie.service';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { MovieService, Movie } from '../services/movie.service';
+import { LibraryService } from '../services/library.service';
 import { ScrambleDirective } from '../scramble';
 import { VideoPlayer } from '../video-player/video-player';
 
@@ -22,33 +23,42 @@ import { VideoPlayer } from '../video-player/video-player';
 export class FilmDetails implements OnInit, OnDestroy {
   movie = signal<Movie | null>(null);
   showPlayer = signal(false);
+  activeFolder = signal<string | undefined>(undefined);
   prevDisabled = true;
   nextDisabled = false;
   private ssr = typeof document === 'undefined';
   private boundOnSliderScroll = this.onSliderScroll.bind(this);
   private boundRecalcButtons = this.recalcButtons.bind(this);
   private sliderInitialized = false;
+  private routeSub?: Subscription;
 
   @ViewChild('castSlider') castSliderRef?: ElementRef<HTMLElement>;
 
   constructor(
     private movieService: MovieService,
+    private libraryService: LibraryService,
     private route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (!id) return;
+    this.routeSub = this.route.paramMap.subscribe((params) => {
+      const id = params.get('id');
+      if (!id) return;
 
-    this.movieService.getMovieById(id).subscribe({
-      next: (movie) => this.applyMovie(movie),
-      error: () => {
-        const title = this.restoreTitle(id);
-        this.movieService.getMovieByTitle(title).subscribe({
-          next: (movie) => this.applyMovie(movie),
-          error: (err) => console.error('Failed to load movie:', err),
-        });
-      },
+      const libraryId = params.get('libraryId');
+      const folder = libraryId ? this.libraryService.getById(libraryId)?.folder : undefined;
+      this.activeFolder.set(folder);
+
+      this.movieService.getMovieById(id, folder).subscribe({
+        next: (movie) => this.applyMovie(movie),
+        error: () => {
+          const title = this.restoreTitle(id);
+          this.movieService.getMovieByTitle(title, folder).subscribe({
+            next: (movie) => this.applyMovie(movie),
+            error: (err) => console.error('Failed to load movie:', err),
+          });
+        },
+      });
     });
   }
 
@@ -70,6 +80,7 @@ export class FilmDetails implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.routeSub?.unsubscribe();
     if (this.ssr) return;
     const slider = this.castSliderRef?.nativeElement;
     if (slider) {
@@ -91,7 +102,7 @@ export class FilmDetails implements OnInit, OnDestroy {
   }
 
   getStreamUrl(id: string): string {
-    return this.movieService.getStreamUrl(id);
+    return this.movieService.getStreamUrl(id, this.activeFolder());
   }
 
   formatRuntime(minutes: number | null): string {

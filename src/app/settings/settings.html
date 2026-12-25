@@ -1,28 +1,102 @@
-<div class="m-6">
-  <h1 class="mb-6 text-3xl font-bold" style="font-family: 'MADE Outer Sans', sans-serif">
+<div class="text-[#E7E3E2]">
+  <h1
+    class="border-b border-[#3C3C3C] p-4 text-3xl font-bold text-[#E7E3E2]"
+    style="font-family: 'MADE Outer Sans', sans-serif"
+  >
     SETTINGS
   </h1>
+  <div class="m-4">
+    <div class="max-w-xl">
+      <label class="mb-2 block text-sm font-bold">FILMS DIRECTORY</label>
+      <div class="flex gap-2">
+        <input
+          type="text"
+          [(ngModel)]="moviesFolder"
+          placeholder="add directory path..."
+          class="flex-1 rounded-lg bg-[#E7E3E2] px-3 py-2 text-[#141414] placeholder-[#141414]"
+        />
+        <button
+          type="button"
+          (click)="save()"
+          class="cursor-pointer rounded-lg bg-black px-4 py-2 text-[#E7E3E2] hover:bg-[#c0fb50] hover:text-[#141414]"
+        >
+          SCAN
+        </button>
+      </div>
 
-  <div class="max-w-xl">
-    <label class="mb-2 block text-sm font-bold">FILMS DIRECTORY</label>
-    <div class="flex gap-2">
-      <input
-        type="text"
-        [(ngModel)]="moviesFolder"
-        placeholder="add directory path..."
-        class="flex-1 rounded-lg bg-black px-3 py-2 text-white placeholder-white"
-      />
-      <button
-        type="button"
-        (click)="save()"
-        class="cursor-pointer rounded-lg bg-black px-4 py-2 text-white hover:bg-[#c0fb50] hover:text-black"
-      >
-        SCAN
-      </button>
+      @if (saved) {
+        <p class="mt-2 text-sm">Scanned successfully</p>
+      }
     </div>
 
-    @if (saved) {
-      <p class="mt-2 text-sm">Scanned successfully</p>
+    @for (lib of libraryService.libraries(); track lib.id) {
+      <div class="mt-6 max-w-xl">
+        <label class="mb-2 block text-sm font-bold">{{ lib.name }} DIRECTORY</label>
+        <div class="flex gap-2">
+          <input
+            type="text"
+            [(ngModel)]="libraryFolders[lib.id]"
+            placeholder="add directory path..."
+            class="flex-1 rounded-lg bg-[#E7E3E2] px-3 py-2 text-[#141414] placeholder-[#141414]"
+          />
+          <button
+            type="button"
+            (click)="saveLibrary(lib.id)"
+            class="cursor-pointer rounded-lg bg-black px-4 py-2 text-[#E7E3E2] hover:bg-[#c0fb50] hover:text-[#141414]"
+          >
+            SCAN
+          </button>
+        </div>
+
+        @if (librarySaved[lib.id]) {
+          <p class="mt-2 text-sm">Scanned successfully</p>
+        }
+      </div>
     }
+
+    <div class="mt-8 max-w-xl">
+      <h2 class="mb-3 text-lg font-bold" style="font-family: 'MADE Outer Sans', sans-serif">
+        SUBTITLES
+      </h2>
+
+      <div class="flex flex-col gap-4 rounded-lg border p-4 backdrop-blur-md">
+        <div>
+          <label class="mb-1.5 block text-sm font-bold">PREFERRED LANGUAGE</label>
+          <select
+            [(ngModel)]="subtitleLanguage"
+            (change)="saveSubtitles()"
+            class="w-full cursor-pointer rounded-lg bg-black px-3 py-2 text-[#E7E3E2] focus:outline-none"
+          >
+            @for (lang of languages(); track lang.code) {
+              <option [value]="lang.code">{{ lang.name }}</option>
+            }
+          </select>
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            [(ngModel)]="autoFetchSubtitles"
+            (change)="saveSubtitles()"
+            class="size-4 accent-black"
+          />
+          <span>Auto-fetch and save best matching subtitle when playing</span>
+        </label>
+
+        <label class="flex cursor-pointer items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            [(ngModel)]="preferHearingImpaired"
+            (change)="saveSubtitles()"
+            class="size-4 accent-black"
+          />
+          <span>Include Hearing Impaired (SDH) subtitles by default</span>
+        </label>
+
+        @if (subtitleSaved) {
+          <p class="text-sm font-bold">Subtitle preferences saved</p>
+        }
+      </div>
+    </div>
   </div>
 </div>

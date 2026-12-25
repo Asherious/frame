@@ -13,6 +13,7 @@ builder.Services.AddSingleton<TmdbService>();
 builder.Services.AddSingleton<MovieCacheService>();
 builder.Services.AddSingleton<MoviesService>();
 builder.Services.AddHttpClient();
+builder.Services.AddSingleton<LocalSubtitleService>();
 builder.Services.AddSingleton<OpenSubtitlesService>();
 
 builder.Services.AddCors(options =>

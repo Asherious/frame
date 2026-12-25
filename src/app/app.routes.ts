@@ -1,8 +1,6 @@
 import { Routes } from '@angular/router';
 import { Films } from './films/films';
-import { Series } from './series/series';
 import { FilmDetails } from './film-details/film-details';
-import { Anime } from './anime/anime';
 import { Settings } from './settings/settings';
 
 export const routes: Routes = [
@@ -20,19 +18,11 @@ export const routes: Routes = [
     component: FilmDetails,
   },
   {
-    path: 'series',
-    component: Series,
+    path: 'library/:libraryId',
+    component: Films,
   },
   {
-    path: 'series/:id',
-    component: FilmDetails,
-  },
-  {
-    path: 'anime',
-    component: Anime,
-  },
-  {
-    path: 'anime/:id',
+    path: 'library/:libraryId/:id',
     component: FilmDetails,
   },
   {

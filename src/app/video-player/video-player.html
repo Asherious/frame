@@ -1,43 +1,57 @@
 <div
   #player
-  class="fixed inset-0 z-50 flex flex-col bg-black"
-  style="font-family: PP Fraktion Mono"
-  (click)="close.emit()"
+  class="player-root fixed inset-0 z-50 flex flex-col bg-black text-[#E7E3E2]"
+  style="font-family: 'PP Fraktion Mono', monospace"
+  (click)="subtitleMenuOpen = false"
+  (mousemove)="hovering.set(true)"
+  (mouseleave)="hovering.set(false)"
 >
   <!-- Header -->
   <div
-    class="absolute inset-x-0 top-0 z-20 border-b-2 border-[#00FF41] bg-black px-4 py-3 transition-opacity duration-200"
+    class="absolute inset-x-0 top-0 z-20 border-b border-white/15 bg-black/75 px-5 py-3.5 backdrop-blur-md transition-opacity duration-200"
     [class.opacity-0]="!controlsVisible()"
     [class.pointer-events-none]="!controlsVisible()"
+    (click)="$event.stopPropagation()"
   >
-    <div class="flex items-center justify-between">
-      <h2
-        class="truncate text-lg font-bold text-[#00FF41]"
-        style="font-family: 'MADE Outer Sans', sans-serif"
-      >
-        {{ title }}
-      </h2>
-      <div class="flex items-center gap-2">
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex min-w-0 items-baseline gap-3">
+        <h2
+          class="truncate text-2xl font-bold text-[#E7E3E2]"
+          style="font-family: 'Ivy Presto', serif"
+        >
+          {{ title }}
+        </h2>
+        @if (year) {
+          <span class="shrink-0 text-xs text-[#E7E3E2]/50">{{ year }}</span>
+        }
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2">
         <button
           type="button"
           (click)="$event.stopPropagation(); toggleSubtitles()"
-          class="flex aspect-square cursor-pointer items-center justify-center rounded-lg border-2 border-[#00FF41] bg-black p-2 text-sm text-[#00FF41] transition hover:bg-[#00FF41] hover:text-black"
-          [class.bg-[#00FF41]]="subtitleMenuOpen"
-          [class.text-black]="subtitleMenuOpen"
+          class="flex h-10 cursor-pointer items-center justify-center rounded-lg border px-3 text-xs font-bold tracking-wider transition"
+          style="font-family: 'MADE Outer Sans', sans-serif"
+          [ngClass]="
+            subtitleMenuOpen || activeSubtitleId() !== null
+              ? 'border-[#c0fb50] bg-[#c0fb50] text-black'
+              : 'border-white/20 bg-black text-[#E7E3E2] hover:border-[#c0fb50] hover:bg-[#c0fb50] hover:text-black'
+          "
+          aria-label="Subtitles menu"
         >
           CC
         </button>
         <button
           type="button"
           (click)="close.emit()"
-          class="flex aspect-square cursor-pointer items-center justify-center rounded-lg border-2 border-[#00FF41] bg-black p-2 text-center text-[#00FF41] transition hover:bg-[#00FF41] hover:text-black"
+          class="flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black text-[#E7E3E2] transition hover:border-[#c0fb50] hover:bg-[#c0fb50] hover:text-black"
           aria-label="Close player"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
-            stroke-width="1.5"
+            stroke-width="2"
             stroke="currentColor"
             class="size-5"
           >
@@ -48,53 +62,302 @@
     </div>
   </div>
 
+  <!-- Inline Plex-style Subtitle Menu -->
   @if (subtitleMenuOpen) {
     <div
-      class="absolute top-16 right-4 z-20 w-40 border-2 border-[#00FF41] bg-black"
+      class="absolute top-20 right-5 z-30 flex flex-col overflow-hidden rounded-lg border border-white/20 bg-black/90 text-[#E7E3E2] shadow-2xl backdrop-blur-md transition-all duration-150"
+      [ngClass]="
+        subtitleView() === 'browse'
+          ? 'max-h-[calc(100vh-11.5rem)] w-[26rem] max-w-[calc(100vw-2.5rem)]'
+          : 'w-72'
+      "
       (click)="$event.stopPropagation()"
     >
-      <button
-        type="button"
-        class="flex w-full items-center border-b border-[#00FF41] p-2 text-left text-sm text-[#00FF41] hover:bg-[#00FF41] hover:text-black"
-        (click)="loadSubtitles('en')"
-      >
-        English
-      </button>
-      <button
-        type="button"
-        class="flex w-full items-center border-b border-[#00FF41] p-2 text-left text-sm text-[#00FF41] hover:bg-[#00FF41] hover:text-black"
-        (click)="loadSubtitles('el')"
-      >
-        Greek
-      </button>
-      <button
-        type="button"
-        class="flex w-full items-center p-2 text-left text-sm text-[#00FF41] hover:bg-[#00FF41] hover:text-black"
-        (click)="toggleSubtitles()"
-      >
-        Off
-      </button>
+      @if (subtitleView() === 'main') {
+        <!-- MAIN SUBTITLE MENU -->
+        <div
+          class="border-b border-white/15 px-3.5 py-2.5 text-[11px] font-bold tracking-wider text-[#E7E3E2]/60"
+          style="font-family: 'MADE Outer Sans', sans-serif"
+        >
+          SUBTITLES
+        </div>
+
+        <!-- Off -->
+        <button
+          type="button"
+          class="flex w-full cursor-pointer items-center justify-between border-b border-white/10 px-3.5 py-2.5 text-left text-sm transition hover:bg-[#c0fb50] hover:text-black"
+          [class.text-[#c0fb50]]="activeSubtitleId() === null"
+          (click)="disableSubtitles()"
+        >
+          <span>Off</span>
+          @if (activeSubtitleId() === null) {
+            <span class="text-xs font-bold">✓</span>
+          }
+        </button>
+
+        <!-- Saved / Local -->
+        @if (localSubtitles().length > 0) {
+          <div class="px-3.5 pt-2.5 pb-1 text-[10px] tracking-wider text-[#E7E3E2]/45">
+            SAVED / LOCAL
+          </div>
+          <div class="scrollbar-none max-h-40 overflow-y-auto">
+            @for (track of localSubtitles(); track track.id) {
+              <button
+                type="button"
+                class="flex w-full cursor-pointer items-center justify-between gap-2 border-b border-white/10 px-3.5 py-2 text-left text-sm transition hover:bg-[#c0fb50] hover:text-black"
+                [class.text-[#c0fb50]]="activeSubtitleId() === track.id"
+                (click)="activateLocalTrack(track)"
+              >
+                <span class="truncate">{{ track.label }}</span>
+                @if (activeSubtitleId() === track.id) {
+                  <span class="shrink-0 text-xs font-bold">✓</span>
+                }
+              </button>
+            }
+          </div>
+        }
+
+        <!-- OpenSubtitles Language Picker -->
+        <div class="px-3.5 pt-2.5 pb-1 text-[10px] tracking-wider text-[#E7E3E2]/45">
+          OPENSUBTITLES
+        </div>
+        <button
+          type="button"
+          class="flex w-full cursor-pointer items-center justify-between border-b border-white/10 px-3.5 py-2 text-left text-sm transition hover:bg-[#c0fb50] hover:text-black"
+          (click)="openBrowseView('en')"
+        >
+          <span>English</span>
+          <span class="text-[11px] opacity-65">Browse →</span>
+        </button>
+        <button
+          type="button"
+          class="flex w-full cursor-pointer items-center justify-between border-b border-white/10 px-3.5 py-2 text-left text-sm transition hover:bg-[#c0fb50] hover:text-black"
+          (click)="openBrowseView('el')"
+        >
+          <span>Greek</span>
+          <span class="text-[11px] opacity-65">Browse →</span>
+        </button>
+        <button
+          type="button"
+          class="flex w-full cursor-pointer items-center justify-between border-b border-white/15 px-3.5 py-2.5 text-left text-sm font-bold transition hover:bg-[#c0fb50] hover:text-black"
+          (click)="openBrowseView(null)"
+        >
+          <span>More Languages...</span>
+          <span class="text-xs">→</span>
+        </button>
+
+        <!-- Sync Offset -->
+        @if (activeSubtitleId() !== null) {
+          <div class="px-3.5 py-3">
+            <div
+              class="mb-2 flex items-center justify-between text-[10px] tracking-wider text-[#E7E3E2]/55"
+            >
+              <span>SYNC OFFSET</span>
+              <span class="text-[#c0fb50]">{{ formatOffset(subtitleOffset()) }}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                class="flex-1 cursor-pointer rounded-lg border border-white/20 bg-black py-1.5 text-xs transition hover:border-[#c0fb50] hover:bg-[#c0fb50] hover:text-black"
+                (click)="adjustOffset(-0.5)"
+              >
+                -0.5s
+              </button>
+              <button
+                type="button"
+                class="flex-1 cursor-pointer rounded-lg border border-white/20 bg-black py-1.5 text-xs transition hover:border-[#c0fb50] hover:bg-[#c0fb50] hover:text-black"
+                (click)="resetOffset()"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                class="flex-1 cursor-pointer rounded-lg border border-white/20 bg-black py-1.5 text-xs transition hover:border-[#c0fb50] hover:bg-[#c0fb50] hover:text-black"
+                (click)="adjustOffset(0.5)"
+              >
+                +0.5s
+              </button>
+            </div>
+          </div>
+        }
+      } @else {
+        <!-- INLINE OPENSUBTITLES BROWSER VIEW -->
+        <div
+          class="flex shrink-0 items-center justify-between gap-2 border-b border-white/15 px-3.5 py-2.5"
+        >
+          <button
+            type="button"
+            class="cursor-pointer text-xs font-bold text-[#E7E3E2]/80 transition hover:text-[#c0fb50]"
+            (click)="backToMainSubtitleMenu()"
+          >
+            ← BACK
+          </button>
+          <span
+            class="truncate text-[11px] font-bold tracking-wider text-[#c0fb50]"
+            style="font-family: 'MADE Outer Sans', sans-serif"
+          >
+            {{ getLanguageLabel(searchLanguage) }} SUBTITLES
+          </span>
+          @if (searchMovieHash()) {
+            <span class="shrink-0 text-[10px] text-[#E7E3E2]/50">hash ok</span>
+          } @else {
+            <span class="w-8"></span>
+          }
+        </div>
+
+        <!-- Inline Search Controls -->
+        <form
+          class="flex shrink-0 flex-col gap-2 border-b border-white/15 px-3.5 py-3"
+          (ngSubmit)="runOnlineSearch()"
+        >
+          <div class="flex gap-1.5">
+            <input
+              type="text"
+              [(ngModel)]="searchQuery"
+              name="searchQuery"
+              placeholder="Title or release..."
+              class="min-w-0 flex-1 rounded-lg border border-white/20 bg-black px-2.5 py-1.5 text-xs text-[#E7E3E2] placeholder-white/40 focus:border-[#c0fb50] focus:outline-none"
+            />
+            <button
+              type="submit"
+              [disabled]="searchLoading()"
+              class="cursor-pointer rounded-lg bg-[#c0fb50] px-3 py-1.5 text-xs font-bold text-black transition hover:bg-white disabled:opacity-50"
+              style="font-family: 'MADE Outer Sans', sans-serif"
+            >
+              {{ searchLoading() ? '...' : 'GO' }}
+            </button>
+          </div>
+          <div class="flex gap-1.5">
+            <select
+              [(ngModel)]="searchLanguage"
+              name="searchLanguage"
+              (change)="runOnlineSearch()"
+              class="min-w-0 flex-1 cursor-pointer rounded-lg border border-white/20 bg-black px-2.5 py-1.5 text-xs text-[#E7E3E2] focus:border-[#c0fb50] focus:outline-none"
+            >
+              @for (lang of languages(); track lang.code) {
+                <option [value]="lang.code">{{ lang.name }}</option>
+              }
+            </select>
+            <select
+              [(ngModel)]="searchHearingImpaired"
+              name="searchHearingImpaired"
+              (change)="runOnlineSearch()"
+              class="cursor-pointer rounded-lg border border-white/20 bg-black px-2.5 py-1.5 text-xs text-[#E7E3E2] focus:border-[#c0fb50] focus:outline-none"
+            >
+              <option value="include">All</option>
+              <option value="exclude">No HI</option>
+              <option value="only">HI</option>
+            </select>
+          </div>
+        </form>
+
+        <!-- Scrollable Results -->
+        <div class="scrollbar-none flex-1 overflow-y-auto px-2.5 py-2.5">
+          @if (searchError()) {
+            <div
+              class="mb-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300"
+            >
+              {{ searchError() }}
+            </div>
+          }
+
+          @if (searchLoading()) {
+            <div class="py-8 text-center text-xs text-[#E7E3E2]/60">Searching OpenSubtitles...</div>
+          } @else if (searchHasRun() && searchResults().length === 0) {
+            <div class="py-8 text-center text-xs text-[#E7E3E2]/60">
+              No subtitles found for {{ getLanguageLabel(searchLanguage) }}.
+            </div>
+          } @else {
+            <div class="flex flex-col gap-1.5">
+              @for (item of searchResults(); track item.fileId) {
+                <button
+                  type="button"
+                  (click)="selectOnlineSubtitle(item)"
+                  [disabled]="downloadingFileId() !== null"
+                  class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-left transition hover:border-[#c0fb50] hover:bg-[#c0fb50] hover:text-black disabled:cursor-wait disabled:opacity-60"
+                >
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="truncate text-xs font-bold">
+                        {{ item.release || item.fileName }}
+                      </span>
+                      @if (item.movieHashMatch) {
+                        <span
+                          class="rounded bg-[#c0fb50] px-1.5 py-0.5 text-[9px] font-bold text-black"
+                        >
+                          MATCH
+                        </span>
+                      }
+                      @if (item.hearingImpaired) {
+                        <span class="rounded border border-current/40 px-1 text-[9px]">HI</span>
+                      }
+                      @if (item.forced) {
+                        <span class="rounded border border-current/40 px-1 text-[9px]">FORCED</span>
+                      }
+                      @if (item.aiTranslated || item.machineTranslated) {
+                        <span
+                          class="rounded border border-yellow-400/50 px-1 text-[9px] text-yellow-300"
+                        >
+                          AI
+                        </span>
+                      }
+                    </div>
+                    <div class="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] opacity-65">
+                      <span>{{ formatDownloads(item.downloadCount) }} dl</span>
+                      @if (item.ratings > 0) {
+                        <span>★ {{ item.ratings.toFixed(1) }}</span>
+                      }
+                      @if (item.fps && item.fps > 0) {
+                        <span>{{ item.fps.toFixed(3) }}fps</span>
+                      }
+                      @if (item.uploader) {
+                        <span class="truncate">{{ item.uploader }}</span>
+                      }
+                    </div>
+                  </div>
+                  <span class="shrink-0 text-[10px] font-bold">
+                    {{ downloadingFileId() === item.fileId ? '...' : 'USE' }}
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Status Toast -->
+  @if (subtitleStatus(); as status) {
+    <div
+      class="pointer-events-none absolute top-20 left-1/2 z-30 -translate-x-1/2 rounded-full border border-white/20 bg-black/85 px-4 py-1.5 text-xs text-[#c0fb50] backdrop-blur-md"
+    >
+      {{ status }}
     </div>
   }
 
   <!-- Video area -->
   <div
     class="video-container relative flex-1"
-    (click)="$event.stopPropagation()"
-    (mouseenter)="hovering.set(true)"
-    (mouseleave)="hovering.set(false)"
+    (click)="$event.stopPropagation(); subtitleMenuOpen = false"
+    (dblclick)="toggleFullscreen()"
   >
     @if (error()) {
-      <div class="flex h-full w-full items-center justify-center bg-black text-[#00FF41]">
-        <div class="text-center">
-          <div class="text-lg font-bold" style="font-family: 'MADE Outer Sans', sans-serif">
+      <div class="flex h-full w-full items-center justify-center bg-black text-[#E7E3E2]">
+        <div
+          class="rounded-lg border border-white/15 bg-white/5 px-8 py-6 text-center backdrop-blur-md"
+        >
+          <div
+            class="text-lg font-bold text-[#c0fb50]"
+            style="font-family: 'MADE Outer Sans', sans-serif"
+          >
             PLAYBACK FAILED
           </div>
-          <div class="mt-2 text-sm opacity-80">Failed to load video</div>
+          <div class="mt-2 text-sm text-[#E7E3E2]/80">Failed to load video</div>
           @if (errorDetails(); as details) {
-            <div class="mt-2 text-sm opacity-70">{{ details }}</div>
+            <div class="mt-1.5 text-xs text-[#E7E3E2]/60">{{ details }}</div>
           }
-          <div class="mt-2 text-xs opacity-60">
+          <div class="mt-2 text-xs text-[#E7E3E2]/45">
             If this is MKV/AVI/WMV, your browser may not support it.
           </div>
         </div>
@@ -122,7 +385,7 @@
 
         @if (loading()) {
           <div
-            class="pointer-events-none absolute inset-0 flex items-center justify-center text-xl text-[#00FF41]"
+            class="pointer-events-none absolute inset-0 flex items-center justify-center text-2xl text-[#c0fb50]"
           >
             <span style="font-family: 'Ivy Presto', serif">Loading...</span>
           </div>
@@ -130,7 +393,7 @@
 
         <!-- Custom control bar -->
         <div
-          class="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t-2 bg-black bg-linear-to-t from-black/90 to-transparent px-4 pt-8 pb-3 text-[#00FF41] transition-opacity duration-200"
+          class="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-3 border-t border-white/15 bg-black/75 px-5 pt-4 pb-4 text-[#E7E3E2] backdrop-blur-md transition-opacity duration-200"
           [class.opacity-0]="!controlsVisible()"
           [class.pointer-events-none]="!controlsVisible()"
           (click)="$event.stopPropagation()"
@@ -143,6 +406,13 @@
             [max]="duration() || 0"
             [value]="current()"
             step="0.1"
+            [style.background]="
+              'linear-gradient(to right, #c0fb50 ' +
+              (duration() > 0 ? (current() / duration()) * 100 : 0) +
+              '%, rgba(255,255,255,0.22) ' +
+              (duration() > 0 ? (current() / duration()) * 100 : 0) +
+              '%)'
+            "
             (mousedown)="onSeekStart()"
             (touchstart)="onSeekStart()"
             (input)="onSeekInput($event)"
@@ -156,7 +426,7 @@
               <!-- Play / pause -->
               <button
                 type="button"
-                class="flex aspect-square cursor-pointer items-center justify-center text-xl hover:text-white"
+                class="flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-[#E7E3E2] transition hover:bg-[#c0fb50] hover:text-black"
                 (click)="togglePlay()"
                 [attr.aria-label]="playing() ? 'Pause' : 'Play'"
               >
@@ -165,7 +435,7 @@
                     xmlns="http://www.w3.org/2000/svg"
                     fill="currentColor"
                     viewBox="0 0 24 24"
-                    class="size-6"
+                    class="size-5"
                   >
                     <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
                   </svg>
@@ -174,7 +444,7 @@
                     xmlns="http://www.w3.org/2000/svg"
                     fill="currentColor"
                     viewBox="0 0 24 24"
-                    class="size-6"
+                    class="size-5"
                   >
                     <path d="M8 5v14l11-7z" />
                   </svg>
@@ -184,7 +454,8 @@
               <!-- Mute / volume -->
               <div class="flex items-center gap-2">
                 <button
-                  class="flex aspect-square cursor-pointer items-center justify-center text-lg hover:text-white"
+                  type="button"
+                  class="flex size-9 cursor-pointer items-center justify-center rounded-full text-[#E7E3E2] transition hover:bg-[#c0fb50] hover:text-black"
                   (click)="toggleMute()"
                   [attr.aria-label]="muted() || volume() === 0 ? 'Unmute' : 'Mute'"
                 >
@@ -214,25 +485,35 @@
                 </button>
                 <input
                   type="range"
-                  class="volume-range w-20"
+                  class="volume-range w-24"
                   min="0"
                   max="1"
                   [value]="muted() ? 0 : volume()"
                   step="0.05"
+                  [style.background]="
+                    'linear-gradient(to right, #c0fb50 ' +
+                    (muted() ? 0 : volume()) * 100 +
+                    '%, rgba(255,255,255,0.22) ' +
+                    (muted() ? 0 : volume()) * 100 +
+                    '%)'
+                  "
                   (input)="onVolumeInput($event)"
                   aria-label="Volume"
                 />
               </div>
 
               <!-- Time -->
-              <span class="text-xs tabular-nums select-none">
-                {{ formatTime(current()) }} / {{ formatTime(duration()) }}
+              <span class="text-xs text-[#E7E3E2]/80 tabular-nums select-none">
+                {{ formatTime(current()) }}
+                <span class="text-[#E7E3E2]/35"> / </span>
+                {{ formatTime(duration()) }}
               </span>
             </div>
 
             <!-- Fullscreen -->
             <button
-              class="flex aspect-square cursor-pointer items-center justify-center text-lg hover:text-white"
+              type="button"
+              class="flex size-9 cursor-pointer items-center justify-center rounded-full text-[#E7E3E2] transition hover:bg-[#c0fb50] hover:text-black"
               (click)="toggleFullscreen()"
               [attr.aria-label]="fullscreen() ? 'Exit fullscreen' : 'Enter fullscreen'"
             >
@@ -241,7 +522,7 @@
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
                   fill="currentColor"
-                  class="size-6"
+                  class="size-5"
                 >
                   <path
                     fill-rule="evenodd"
@@ -254,7 +535,7 @@
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
                   fill="currentColor"
-                  class="size-6"
+                  class="size-5"
                 >
                   <path
                     fill-rule="evenodd"
